@@ -1,0 +1,8 @@
+- id: diffmatch
+  name: diffmatch
+  description: Check that commit messages match their diffs
+  entry: diffmatch check HEAD
+  language: python
+  stages: [post-commit]
+  always_run: true
+  pass_filenames: false
