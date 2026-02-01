@@ -84,6 +84,14 @@ repos:
       - id: diffmatch
 ```
 
+### GitHub Action
+
+```yaml
+- uses: diffmatch-dev/diffmatch@v0.1.0
+  with:
+    mode: check  # or "log" for multiple commits
+```
+
 ## What it checks
 
 | Check | What it catches | Example |
@@ -156,6 +164,10 @@ The action word matching is English-only. File type and size checks work regardl
 
 **Does it work with merge commits?**
 Merge commits are skipped by default. Use `--verbose` to see them in the output.
+
+## Documentation
+
+For the full technical guide — including detailed check explanations, CI/CD setup, JSON schema, troubleshooting, and architecture — see **[GUIDE.md](GUIDE.md)**.
 
 ## License
 

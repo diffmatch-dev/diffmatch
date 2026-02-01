@@ -1,0 +1,83 @@
+name: 'diffmatch'
+description: 'Audit git commits — checks if commit messages match their diffs'
+author: 'diffmatch-dev'
+
+branding:
+  icon: 'git-commit'
+  color: 'yellow'
+
+inputs:
+  mode:
+    description: 'Audit mode: "check" for latest commit, "log" for multiple commits'
+    required: false
+    default: 'check'
+  limit:
+    description: 'Number of commits to audit (only used with mode=log)'
+    required: false
+    default: '10'
+  json:
+    description: 'Output results as JSON'
+    required: false
+    default: 'false'
+  python-version:
+    description: 'Python version to use'
+    required: false
+    default: '3.x'
+
+outputs:
+  verdict:
+    description: 'Overall verdict: pass, warn, or fail'
+    value: ${{ steps.run.outputs.verdict }}
+  results:
+    description: 'JSON results (when json input is true)'
+    value: ${{ steps.run.outputs.results }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install diffmatch
+      shell: bash
+      run: pip install diffmatch
+
+    - name: Run diffmatch
+      id: run
+      shell: bash
+      run: |
+        set +e
+
+        if [ "${{ inputs.mode }}" = "log" ]; then
+          CMD="diffmatch log --limit ${{ inputs.limit }}"
+        else
+          CMD="diffmatch check"
+        fi
+
+        if [ "${{ inputs.json }}" = "true" ]; then
+          CMD="$CMD --json"
+        fi
+
+        OUTPUT=$($CMD 2>&1)
+        EXIT_CODE=$?
+
+        echo "$OUTPUT"
+
+        if [ $EXIT_CODE -eq 0 ]; then
+          echo "verdict=pass" >> $GITHUB_OUTPUT
+        elif [ $EXIT_CODE -eq 1 ]; then
+          echo "verdict=warn" >> $GITHUB_OUTPUT
+        else
+          echo "verdict=error" >> $GITHUB_OUTPUT
+        fi
+
+        if [ "${{ inputs.json }}" = "true" ]; then
+          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+          echo "results<<$EOF" >> $GITHUB_OUTPUT
+          echo "$OUTPUT" >> $GITHUB_OUTPUT
+          echo "$EOF" >> $GITHUB_OUTPUT
+        fi
+
+        exit $EXIT_CODE
